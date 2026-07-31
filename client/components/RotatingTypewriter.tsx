@@ -47,7 +47,7 @@ export function RotatingTypewriter() {
   }, [display, phase, roleIndex]);
 
   return (
-    <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">
+    <h1 className="text-2xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">
       <span className="text-portfolio-gray/90">Gautham is </span>
       <motion.span
         className="relative inline-block bg-gradient-to-r from-portfolio-primary via-fuchsia-400 to-violet-400 bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(199,120,221,0.35)]"

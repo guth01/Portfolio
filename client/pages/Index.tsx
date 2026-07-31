@@ -244,24 +244,24 @@ export default function Index() {
   }, [introDone]);
 
   return (
-    <div className="noise-overlay min-h-screen bg-portfolio-bg">
+    <div className="noise-overlay min-h-screen bg-portfolio-bg overflow-x-hidden">
       <IntroTransition onComplete={onIntroComplete} />
       <Header introComplete={introDone} />
 
-      <main className="pb-32 px-4 pt-36 sm:pl-16 lg:ml-20 lg:pl-4 lg:pr-6">
+      <main className="pb-32 px-4 pt-24 sm:pt-36 sm:pl-16 lg:ml-20 lg:pl-4 lg:pr-6">
         {/* ── Hero ─────────────────────────────────────────────── */}
         <motion.section
           id="home"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="relative mx-auto mb-24 max-w-6xl scroll-mt-28 px-2 lg:px-4"
+          className="relative mx-auto mb-16 sm:mb-24 max-w-6xl scroll-mt-28 px-2 lg:px-4"
         >
-          <div className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-portfolio-primary/15 blur-[100px]" />
-          <div className="pointer-events-none absolute -left-32 bottom-0 h-64 w-64 rounded-full bg-violet-600/10 blur-[90px]" />
+          <div className="pointer-events-none absolute -right-20 top-0 hidden h-72 w-72 rounded-full bg-portfolio-primary/15 blur-[100px] sm:block" />
+          <div className="pointer-events-none absolute -left-32 bottom-0 hidden h-64 w-64 rounded-full bg-violet-600/10 blur-[90px] sm:block" />
 
-          <div className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-12">
-            <div className="space-y-10">
+          <div className="relative grid grid-cols-1 items-center gap-8 sm:gap-14 lg:grid-cols-2 lg:gap-12">
+            <div className="order-2 space-y-6 sm:space-y-10 lg:order-1">
               <motion.div
                 initial={{ opacity: 0, x: -16 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -277,13 +277,13 @@ export default function Index() {
               {/* Split-word animated subtitle */}
               <SplitText
                 text="Building smart, efficient, and scalable software. I love bridging the gap between complex algorithms and elegant, real-world solutions, driven by a constant curiosity to learn, adapt, and build."
-                className="max-w-2xl text-lg leading-relaxed text-portfolio-gray sm:text-xl"
+                className="max-w-2xl text-base leading-relaxed text-portfolio-gray sm:text-lg md:text-xl"
                 stagger={0.03}
                 delay={0.15}
                 trigger="mount"
               />
 
-              <div className="flex flex-wrap gap-4">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-4">
                 {/* Magnetic: Download résumé */}
                 <MagneticButton>
                   <a
@@ -329,9 +329,9 @@ export default function Index() {
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.65, delay: 0.1, ease: "easeOut" }}
-              className="relative flex min-h-[320px] justify-center lg:min-h-[420px]"
+              className="relative order-1 flex justify-center lg:order-2 lg:min-h-[420px]"
             >
-              <div className="absolute inset-0 flex items-center justify-center">
+              <div className="relative flex items-center justify-center lg:absolute lg:inset-0">
                 {/* Animated glow ring behind image */}
                 <motion.div
                   className="absolute h-[105%] w-[105%] rounded-sm bg-gradient-to-br from-portfolio-primary/30 via-violet-600/20 to-fuchsia-500/30 blur-2xl"
@@ -340,15 +340,15 @@ export default function Index() {
                 />
 
                 {/* Corner brackets container */}
-                <div className="relative w-full max-w-md">
+                <div className="relative w-full max-w-[240px] sm:max-w-[280px] lg:max-w-md">
                   {/* Top-left bracket */}
-                  <span className="pointer-events-none absolute -left-3 -top-3 h-6 w-6 border-l-2 border-t-2 border-portfolio-primary/50" />
+                  <span className="pointer-events-none absolute -left-3 -top-3 hidden h-6 w-6 border-l-2 border-t-2 border-portfolio-primary/50 sm:block" />
                   {/* Top-right bracket */}
-                  <span className="pointer-events-none absolute -right-3 -top-3 h-6 w-6 border-r-2 border-t-2 border-portfolio-primary/50" />
+                  <span className="pointer-events-none absolute -right-3 -top-3 hidden h-6 w-6 border-r-2 border-t-2 border-portfolio-primary/50 sm:block" />
                   {/* Bottom-left bracket */}
-                  <span className="pointer-events-none absolute -bottom-3 -left-3 h-6 w-6 border-b-2 border-l-2 border-portfolio-primary/50" />
+                  <span className="pointer-events-none absolute -bottom-3 -left-3 hidden h-6 w-6 border-b-2 border-l-2 border-portfolio-primary/50 sm:block" />
                   {/* Bottom-right bracket */}
-                  <span className="pointer-events-none absolute -bottom-3 -right-3 h-6 w-6 border-b-2 border-r-2 border-portfolio-primary/50" />
+                  <span className="pointer-events-none absolute -bottom-3 -right-3 hidden h-6 w-6 border-b-2 border-r-2 border-portfolio-primary/50 sm:block" />
 
                   <div className="relative overflow-hidden border border-portfolio-primary/25 shadow-[0_0_60px_rgba(199,120,221,0.15)]">
                     <motion.img
@@ -370,7 +370,7 @@ export default function Index() {
         {/* ── Projects ─────────────────────────────────────────── */}
         <section
           id="projects"
-          className="relative mx-auto mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
+          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
         >
           <ScrollReveal stagger={0.08}>
             <ScrollRevealItem>
@@ -392,7 +392,7 @@ export default function Index() {
               {projects.map((project) => (
                 <ScrollRevealItem key={project.id}>
                   <TiltCard className="group relative flex h-full flex-col overflow-hidden border border-portfolio-gray/25 bg-[#2b3039]/40 transition hover:border-portfolio-primary/60 hover:shadow-[0_12px_40px_rgba(199,120,221,0.12)]">
-                    <div className={cn("relative min-h-[10rem] overflow-hidden p-6", project.gradient)}>
+                    <div className={cn("relative min-h-0 sm:min-h-[10rem] overflow-hidden p-4 sm:p-6", project.gradient)}>
                       <p className="font-mono text-xs uppercase tracking-widest text-white/75">{project.period}</p>
                       <h3 className="mt-2 text-lg font-bold leading-snug text-white drop-shadow-md">{project.title}</h3>
                       <p className="mt-3 text-sm leading-relaxed text-white/85">{project.summary}</p>
@@ -404,8 +404,8 @@ export default function Index() {
                         </span>
                       ))}
                     </div>
-                    <div className="flex flex-1 flex-col gap-4 p-5">
-                      <ul className="list-inside list-disc space-y-2 text-sm text-portfolio-gray marker:text-portfolio-primary">
+                    <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
+                      <ul className="hidden list-inside list-disc space-y-2 text-sm text-portfolio-gray marker:text-portfolio-primary md:block">
                         {project.highlights.map((line, idx) => (
                           <li key={idx} className="pl-1">
                             {line}
@@ -445,7 +445,7 @@ export default function Index() {
         {/* ── About ────────────────────────────────────────────── */}
         <section
           id="about-me"
-          className="relative mx-auto mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
+          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
         >
           <ScrollReveal stagger={0.1}>
             <ScrollRevealItem>
@@ -483,13 +483,13 @@ export default function Index() {
 
               <ScrollRevealItem>
                 <div className="relative flex justify-center lg:mt-0">
-                  {/* Offset border frame behind image */}
-                  <div className="absolute left-1/2 top-1/2 w-[82%] max-w-[26rem] -translate-x-[47%] -translate-y-[47%] border-2 border-portfolio-primary/20 aspect-[3/4]" />
+                  {/* Offset border frame behind image — hidden on mobile */}
+                  <div className="absolute left-1/2 top-1/2 hidden w-[82%] max-w-[26rem] -translate-x-[47%] -translate-y-[47%] border-2 border-portfolio-primary/20 aspect-[3/4] lg:block" />
 
                   <motion.img
                     src="/pic-2.jpeg"
                     alt="Gautham Praveen"
-                    className="relative z-10 w-[85%] max-w-md border-b-2 border-portfolio-primary shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+                    className="relative z-10 w-[60%] max-w-[240px] border-b-2 border-portfolio-primary shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:w-[70%] sm:max-w-[280px] lg:w-[85%] lg:max-w-md"
                     whileHover={{ y: -6 }}
                     transition={{ type: "spring", stiffness: 260, damping: 22 }}
                   />
@@ -502,7 +502,7 @@ export default function Index() {
         {/* ── Experience ───────────────────────────────────────── */}
         <section
           id="experience"
-          className="relative mx-auto mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
+          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
         >
           <ScrollReveal stagger={0.1}>
             <ScrollRevealItem>
@@ -533,7 +533,7 @@ export default function Index() {
                       </div>
                       <p className="font-mono text-xs uppercase tracking-widest text-portfolio-gray sm:pt-1">{item.period}</p>
                     </div>
-                    <ul className="mt-5 list-inside list-disc space-y-2 pl-16 text-sm leading-relaxed text-portfolio-gray marker:text-portfolio-primary">
+                    <ul className="mt-5 list-inside list-disc space-y-2 pl-4 sm:pl-16 text-sm leading-relaxed text-portfolio-gray marker:text-portfolio-primary">
                       {item.highlights.map((line, idx) => (
                         <li key={idx} className="pl-1">
                           {line}
@@ -550,7 +550,7 @@ export default function Index() {
         {/* ── Extracurriculars ─────────────────────────────────── */}
         <section
           id="extracurriculars"
-          className="relative mx-auto mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
+          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
         >
           <ScrollReveal stagger={0.08}>
             <ScrollRevealItem>
@@ -570,7 +570,7 @@ export default function Index() {
                 <ScrollRevealItem key={item.title}>
                   <div
                     className={cn(
-                      "flex gap-5 border p-6 transition",
+                      "flex gap-4 border p-4 sm:gap-5 sm:p-6 transition",
                       "border-portfolio-gray/25 bg-[#2b3039]/30 hover:border-portfolio-primary/50 hover:bg-[#2b3039]/50 hover:shadow-[0_0_24px_rgba(199,120,221,0.08)]"
                     )}
                   >
@@ -591,7 +591,7 @@ export default function Index() {
         {/* ── Certifications ───────────────────────────────────── */}
         <section
           id="certifications"
-          className="relative mx-auto mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
+          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
         >
           <ScrollReveal stagger={0.07}>
             <ScrollRevealItem>
@@ -618,9 +618,9 @@ export default function Index() {
                             href={cert.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-portfolio-primary"
+                            className="group inline-flex items-start sm:items-center gap-1.5 font-semibold text-white transition hover:text-portfolio-primary"
                           >
-                            {cert.title}
+                            <span className="flex-1 break-words">{cert.title}</span>
                             <ExternalLink className="h-3.5 w-3.5 opacity-60 transition group-hover:opacity-100" />
                           </a>
                         ) : (
@@ -642,7 +642,7 @@ export default function Index() {
         {/* ── Skills ───────────────────────────────────────────── */}
         <section
           id="skills"
-          className="relative mx-auto mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
+          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
         >
           <ScrollReveal stagger={0.1}>
             <ScrollRevealItem>
