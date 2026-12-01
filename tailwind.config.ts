@@ -14,7 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        mono: ["Fira Code", "Courier New", "monospace"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+        script: ["var(--font-script)", "cursive"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -51,10 +53,13 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         portfolio: {
-          bg: "#282C33",
-          primary: "#C778DD",
-          gray: "#ABB2BF",
-          white: "#FFFFFF",
+          bg: "rgb(var(--p-bg) / <alpha-value>)",
+          card: "rgb(var(--surface) / <alpha-value>)",
+          line: "rgb(var(--line) / <alpha-value>)",
+          white: "rgb(var(--text) / <alpha-value>)",
+          muted: "rgb(var(--muted-text) / <alpha-value>)",
+          accent: "rgb(var(--orange) / <alpha-value>)",
+          navy: "rgb(var(--navy) / <alpha-value>)",
         },
       },
       borderRadius: {
@@ -71,20 +76,10 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        shimmer: {
-          "0%": { backgroundPosition: "200% center" },
-          "100%": { backgroundPosition: "-200% center" },
-        },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-6px)" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        shimmer: "shimmer 8s linear infinite",
-        float: "float 5s ease-in-out infinite",
       },
     },
   },

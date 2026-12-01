@@ -50,8 +50,8 @@ export function LogoOutline({ size = 155 }: { size?: number }) {
       <rect x="0" y="78" width="39" height="39" fill="white" />
       <rect x="39" y="117" width="39" height="38" fill="white" />
       <rect x="0" y="117" width="39" height="38" fill="white" />
-      <rect x="39" y="39" width="39" height="39" fill="#C778DD" fillOpacity="0.15" stroke="#C778DD" strokeWidth="1" />
-      <rect x="78" y="78" width="39" height="39" fill="#C778DD" fillOpacity="0.15" stroke="#C778DD" strokeWidth="1" />
+      <rect x="39" y="39" width="39" height="39" fill="#ED8936" fillOpacity="0.15" stroke="#ED8936" strokeWidth="1" />
+      <rect x="78" y="78" width="39" height="39" fill="#ED8936" fillOpacity="0.15" stroke="#ED8936" strokeWidth="1" />
     </svg>
   );
 }

@@ -5,39 +5,39 @@ const containerVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.1,
+      staggerChildren: 0.05,
     },
   },
 };
 
 const childVariants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 8 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
+    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
 type ScrollRevealProps = {
   children: ReactNode;
   className?: string;
-  /** Override stagger delay between children (seconds). Default: 0.1 */
+  /** Override stagger delay between children (seconds). Default: 0.05 */
   stagger?: number;
-  /** Fraction of element that must be visible before animation fires. Default: 0.1 */
+  /** Fraction of element that must be visible before animation fires. Default: 0.05 */
   amount?: number;
 };
 
 /**
  * Wraps children in a Framer Motion container.
- * Each direct child animates in from y:20 → y:0 with a stagger.
+ * Each direct child animates in from y:8 → y:0 with a stagger.
  * Wrap individual items in <ScrollRevealItem> to participate in the stagger.
  */
 export function ScrollReveal({
   children,
   className,
-  stagger = 0.1,
-  amount = 0.1,
+  stagger = 0.05,
+  amount = 0.05,
 }: ScrollRevealProps) {
   const variants = {
     ...containerVariants,

@@ -30,7 +30,7 @@ export function DotsPattern({
             cx={col * gap + 2}
             cy={row * gap + 2}
             r="2"
-            fill="#ABB2BF"
+            fill="#F8FAFC"
           />
         ))
       )}

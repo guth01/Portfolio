@@ -1,120 +1,147 @@
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
-import { IntroTransition } from "@/components/IntroTransition";
-import { RotatingTypewriter } from "@/components/RotatingTypewriter";
+import { NeighborField } from "@/components/NeighborField";
+import { ParticlePortrait } from "@/components/ParticlePortrait";
+import { PortraitDetector } from "@/components/PortraitDetector";
+import { ProjectScene } from "@/components/ProjectScene";
+import { RetrievalPath } from "@/components/RetrievalPath";
 import { ScrollReveal, ScrollRevealItem } from "@/components/ScrollReveal";
-import { TiltCard } from "@/components/TiltCard";
-import { MagneticButton } from "@/components/MagneticButton";
-import { SplitText } from "@/components/SplitText";
-import { SkillTree } from "@/components/SkillTree";
-import {
-  Github,
-  Linkedin,
-  Code,
-  Trophy,
-  Plane,
-  Award,
-  type LucideIcon,
-  Code2,
-  GraduationCap,
-  Wrench,
-  Briefcase,
-  ExternalLink,
-  Globe,
-} from "lucide-react";
-import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { SkillGraph } from "@/components/SkillGraph";
+import { SocialLinks } from "@/components/SocialLinks";
+import { ExternalLink, Github, Pause, Play } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { goToSection } from "@/lib/scroll";
 
-const projects = [
+type Project = {
+  id: string;
+  title: string;
+  kind: string;
+  period: string;
+  summary: string;
+  tags: string[];
+  highlights: string[];
+  repo: string;
+  live?: string;
+};
+
+// The first project is the full-width lead, shown with the RetrievalPath diagram.
+const projects: Project[] = [
   {
     id: "cortex-ai",
-    title: "Cortex AI — AI Agent Study Platform",
-    period: "June 2026",
+    title: "Cortex AI",
+    kind: "AI agent study platform",
+    period: "Jun 2026",
     summary:
-      "An intelligent study assistant leveraging agentic RAG to process documents, generate study materials, and automate schedule management.",
-    tags: ["React", "FastAPI", "LangGraph", "Gemini", "Groq", "ChromaDB", "Cloudinary"],
-    highlights: [
-      "Architected an Agentic RAG pipeline combining ephemeral ChromaDB stores, query translation, and Cohere vector reranking, backed by a semantic Sufficiency Judge triggering Tavily search fallbacks.",
-      "Built a stateful LangGraph backend to process Cloudinary-hosted PDFs, generating persistent interactive flashcards and automated PDF revision sheets grounded in the user's uploaded context.",
-      "Engineered a multi-key LLM routing system (dual Gemini keys, Groq) to bypass rate limits during intensive reasoning, and integrated human-in-the-loop interrupts to securely insert study schedules via Google Calendar API.",
+      "A study assistant that uses agentic RAG to process documents, generate study materials and automate schedule management",
+    tags: [
+      "React",
+      "FastAPI",
+      "LangGraph",
+      "Gemini",
+      "Groq",
+      "ChromaDB",
+      "Cloudinary",
     ],
-    gradient: "bg-gradient-to-br from-indigo-700/90 via-portfolio-primary/80 to-violet-950/90",
+    highlights: [
+      "Architected an agentic RAG pipeline combining ephemeral ChromaDB stores, query translation and Cohere vector reranking, backed by a semantic Sufficiency Judge that triggers Tavily search fallbacks",
+      "Built a stateful LangGraph backend to process Cloudinary-hosted PDFs, generating persistent interactive flashcards and automated PDF revision sheets grounded in the user's uploaded context",
+      "Implemented a multi-key LLM routing system (dual Gemini keys, Groq) to bypass rate limits during intensive reasoning, and added human-in-the-loop interrupts to securely insert study schedules via Google Calendar API",
+    ],
     repo: "https://github.com/guth01/cortex-ai",
     live: "https://study-partner-agent.vercel.app/login",
   },
   {
     id: "taskforge",
-    title: "TaskForge — Gamified Task Management",
+    title: "TaskForge",
+    kind: "Gamified task management",
     period: "May 2026",
     summary:
-      "A Kanban-based productivity app that incorporates game mechanics, time management tools, and AI-driven insights.",
-    tags: ["React", "Node.js", "Express.js", "Supabase", "Redis", "Docker", "Render"],
-    highlights: [
-      "Engineered a Node.js/Express and PostgreSQL backend for a gamification engine — real-time XP/leaderboard updates, timezone-aware cron jobs for streaks and quests, plus a JSON-rule-driven badge engine.",
-      "Built an interactive React/TypeScript Kanban app with drag-and-drop tasks, an integrated Pomodoro timer and lo-fi player, and Google OAuth 2.0 with CSRF-protected state handling.",
-      "Integrated Google Gemini for weekly AI progress reports with graceful fallback on failure, and built a hybrid Redis/PostgreSQL leaderboard with O(log N) real-time rankings.",
+      "A collaborative Kanban productivity app with game mechanics, group tasks and AI-generated progress reports",
+    tags: [
+      "React",
+      "Node.js",
+      "Express.js",
+      "Supabase",
+      "Redis",
+      "Docker",
+      "Render",
     ],
-    gradient: "bg-gradient-to-br from-emerald-700/90 via-teal-800/80 to-slate-900/90",
+    highlights: [
+      "Delivered a real-time gamification engine with live XP and leaderboard updates, timezone-aware streak tracking and a rule-driven badge system, powered by a Node.js/Express and PostgreSQL backend",
+      "Enabled collaborative task management through a drag-and-drop Kanban board, Socket.io-powered group tasks, an integrated Pomodoro timer and secure Google OAuth 2.0 login, built in React/TypeScript",
+      "Automated weekly AI progress reporting via Google Gemini with graceful fallback handling, plus a hybrid Redis/PostgreSQL leaderboard delivering O(log N) real-time rankings",
+    ],
     repo: "https://github.com/guth01/TaskForge",
     live: "https://collabdocs-zqn1.onrender.com/login",
   },
   {
     id: "eventsorg-mcp",
-    title: "EventsOrg MCP — AI Event Management System",
-    period: "March 2026",
+    title: "EventsOrg MCP",
+    kind: "AI event management system",
+    period: "Mar 2026",
     summary:
-      "An open-source toolkit enabling Large Language Models to manage and coordinate live events through a comprehensive suite of tools.",
+      "An open-source toolkit that lets large language models manage and coordinate live events",
     tags: ["TypeScript", "Node.js", "SQLite", "MCP SDK", "Twilio"],
     highlights: [
-      "Built and published an open-source Node.js MCP server to NPM and the official MCP Registry, giving LLMs operational control over live events via 20+ custom tools.",
-      "Implemented dual transport modes (stdio and HTTP/SSE), enabling zero-config local integration with any standard MCP client (e.g., Claude Desktop, Cursor) as well as remote cloud deployment.",
-      "Integrated real-time external data sources including Google Sheets, Google Maps, and OpenWeather APIs, among other tools, to drive autonomous AI decision-making.",
+      "Created and published an open-source Node.js MCP server to NPM and the official MCP Registry, giving LLMs operational control over live events via 20+ custom tools",
+      "Configured dual transport modes (stdio and HTTP/SSE), enabling zero-config local integration with any standard MCP client (e.g., Claude Desktop, Cursor) as well as remote cloud deployment",
+      "Connected real-time external data sources including Google Sheets, Google Maps and OpenWeather APIs, among other tools, to drive autonomous AI decision-making",
     ],
-    gradient: "bg-gradient-to-br from-amber-700/90 via-orange-900/80 to-slate-950/90",
     repo: "https://github.com/guth01/EventsOrg-MCP",
   },
   {
     id: "deskguardian",
-    title: "DeskGuardian — Desktop Wellness Monitor",
+    title: "DeskGuardian",
+    kind: "Desktop wellness monitor",
     period: "Jan 2026",
     summary:
-      "PyQt5 desktop app that watches posture through a webcam, estimates burnout risk with ML, and nudges you with live alerts and trend charts.",
-    tags: ["Python", "PyQt5", "OpenCV", "MediaPipe", "scikit-learn", "SQLite", "Matplotlib", "PyInstaller"],
-    highlights: [
-      "Classifies sitting posture in real time using ISO 11226 angle thresholds from webcam pose landmarks.",
-      "Logistic regression model scores burnout likelihood from screen time, posture habits, and break frequency.",
-      "PBKDF2-secured multi-user auth, six-table SQLite schema, five-tab analytics dashboard, and a bundled Windows .exe.",
+      "A PyQt5 desktop app that watches posture through a webcam, estimates burnout risk with ML, and nudges you with live alerts and trend charts",
+    tags: [
+      "Python",
+      "PyQt5",
+      "OpenCV",
+      "MediaPipe",
+      "scikit-learn",
+      "SQLite",
+      "Matplotlib",
+      "PyInstaller",
     ],
-    gradient: "bg-gradient-to-br from-sky-700/90 via-cyan-900/80 to-slate-950/90",
+    highlights: [
+      "Classifies sitting posture in real time using ISO 11226 angle thresholds from webcam pose landmarks",
+      "Logistic regression model scores burnout likelihood from screen time, posture habits and break frequency",
+      "PBKDF2-secured multi-user auth, six-table SQLite schema, five-tab analytics dashboard and a bundled Windows .exe",
+    ],
     repo: "https://github.com/guth01/DeskGuardian",
   },
   {
     id: "basketball-cv",
-    title: "Basketball Analytics — Computer Vision",
+    title: "Basketball Analytics",
+    kind: "Computer vision",
     period: "Dec 2025",
     summary:
-      "Video analytics stack that tracks players, classifies teams by jersey, and scores shots automatically.",
+      "A video analytics stack that tracks players, classifies teams by jersey and scores shots automatically",
     tags: ["YOLOv5", "ByteTrack", "FashionCLIP", "RF-DETR"],
     highlights: [
-      "YOLOv5 plus ByteTrack for detection and tracking; FashionCLIP separates teams; RF-DETR flags makes and misses.",
-      "Derives possession, pass counts, steals, jersey numbers, and speed overlays burned into output footage.",
+      "YOLOv5 plus ByteTrack for detection and tracking; FashionCLIP separates teams; RF-DETR flags makes and misses",
+      "Derives possession, pass counts, steals, jersey numbers and speed overlays burned into output footage",
     ],
-    gradient: "bg-gradient-to-br from-violet-600/90 via-portfolio-primary/80 to-fuchsia-900/90",
     repo: "https://github.com/guth01/Basketball-Analysis-CV/tree/test-branch",
   },
 ];
+
+const [leadProject, ...otherProjects] = projects;
 
 const experience = [
   {
     company: "Retailcloud",
     role: "Software Engineering Intern",
-    period: "May 2026 — Jul 2026",
+    period: "May 2026 – Jul 2026",
     highlights: [
-      "Worked alongside Frontend (Angular), Backend (Java Spring Boot), and Android (Kotlin) engineering teams under mentorship, implementing guided tasks while gaining practical experience with enterprise development workflows.",
-      "Designed and developed a microservices-based Restaurant POS prototype using Spring Boot, implementing JWT authentication, an API Gateway, and OpenFeign inter-service communication.",
-      "Integrated WebSockets for real-time bi-directional order updates, RabbitMQ for asynchronous event-driven messaging, Razorpay API for secure payments, and Docker for containerized deployment.",
+      "Designed and built a full-stack Restaurant POS prototype using Angular and Spring Boot microservices under engineering mentorship, modeled after the company's production POS system",
+      "Architected a 7-service backend with a database-per-service pattern, JWT authentication and role-based access control, and OpenFeign for inter-service communication behind an API Gateway",
+      "Implemented real-time order and kitchen-status updates over WebSockets, asynchronous event-driven notifications through RabbitMQ and secure Razorpay payment integration, then containerized the full stack with Docker",
     ],
   },
 ];
@@ -126,10 +153,10 @@ const certifications: {
   url?: string;
 }[] = [
   {
-    title: "AWS Cloud Quest: Cloud Practitioner Training",
-    issuer: "AWS Skill Builder",
-    date: "Jun 2026",
-    url: "https://www.credly.com/badges/32c109a2-fd8c-43af-b70d-db49b1f36892/public_url",
+    title: "AWS Certified Cloud Practitioner",
+    issuer: "Amazon Web Services",
+    date: "Sep 2026",
+    url: "https://www.credly.com/badges/f7759afc-bfe7-4913-9ee2-c4684671e40d",
   },
   {
     title: "McKinsey Forward Learner's Program",
@@ -157,49 +184,49 @@ const certifications: {
   },
 ];
 
-const extracurriculars: {
-  icon: LucideIcon;
+const achievements: {
   title: string;
   detail: string;
+  link?: { label: string; url: string };
 }[] = [
   {
-    icon: Code2,
-    title: "350+ problems on LeetCode",
+    title: "500+ problems on LeetCode",
     detail:
-      "Regular competitive programming practice — building fluency with patterns, data structures, and timed problem-solving.",
+      "Regular competitive programming practice with patterns, data structures and timed problem-solving",
+    link: { label: "gauth_am", url: "https://leetcode.com/gauth_am" },
   },
   {
-    icon: Wrench,
-    title: "Senior Core — CodeChef VIT Student Chapter",
+    title: "Senior Core, CodeChef VIT Student Chapter",
     detail:
-      "Built responsive UIs and a Chrome extension that extended the campus portal. Also prototyped Arduino hardware and helped run Clueminati during Gravitas.",
+      "Developed responsive frontend interfaces and a custom Chrome extension that added utilities for the university ecosystem. Built Arduino hardware prototypes and co-organized Clueminati’24, a flagship Gravitas event (Mar 2024 – Feb 2026).",
   },
   {
-    icon: Trophy,
-    title: "1st Place — ACM Code2Create Hackathon 2025",
+    title: "1st place, ACM Code2Create Hackathon 2025",
     detail:
-      "Won first place with Awaaz — a VR rehearsal coach where AI NPCs critique your presentation in real time. Stack: React, Node, Unity OpenXR, Supabase, OpenAI, and ElevenLabs.",
+      "Won with Awaaz, a VR rehearsal coach where AI NPCs critique your presentation in real time. Stack: React, Node, Unity OpenXR, Supabase, OpenAI and ElevenLabs.",
   },
   {
-    icon: GraduationCap,
-    title: "Merit Rank Holder — CSE (VIT Vellore)",
+    title: "Merit rank holder, CSE (VIT Vellore)",
     detail:
-      "Named on the merit list for academic performance in the B.Tech Computer Science programme at VIT Vellore.",
+      "Named on the merit list for academic performance in the B.Tech Computer Science programme",
   },
   {
-    icon: Award,
-    title: "Volunteer — Gravitas'24",
-    detail: "Handled registration desks and guest reception during Gravitas'24, VIT's annual technology festival.",
+    title: "Volunteer, Gravitas'24",
+    detail:
+      "Handled registration desks and guest reception at VIT's annual technology festival",
   },
   {
-    icon: Plane,
-    title: "RoboFest 2018 — Bottle Sumo (Michigan, USA)",
-    detail: "Represented at Lawrence Tech University in the Bottle Sumo robotics challenge.",
+    title: "RoboFest 2018, Bottle Sumo (Michigan, USA)",
+    detail:
+      "Took part in the Bottle Sumo robotics challenge at Lawrence Tech University",
   },
 ];
 
 const skillBlocks = [
-  { title: "Languages", items: ["Python", "C", "C++", "Java", "SQL", "HTML", "CSS", "JavaScript"] },
+  {
+    title: "Languages",
+    items: ["Python", "C", "C++", "Java", "SQL", "HTML", "CSS", "JavaScript"],
+  },
   {
     title: "AI / ML",
     items: [
@@ -215,331 +242,355 @@ const skillBlocks = [
   },
   {
     title: "Web",
-    items: ["React", "Node.js", "FastAPI", "Express.js", "Streamlit", "Angular", "Spring Boot"],
+    items: [
+      "React",
+      "Node.js",
+      "FastAPI",
+      "Express.js",
+      "Streamlit",
+      "Angular",
+      "Spring Boot",
+    ],
   },
-  { title: "Tools", items: ["Git", "GitHub", "Jupyter Notebook", "Conda", "Postman", "Docker"] },
+  {
+    title: "Tools",
+    items: ["Git", "GitHub", "Jupyter Notebook", "Conda", "Postman", "Docker"],
+  },
 ];
 
-// Section heading variant — slides up first
-const headingVariants = {
-  hidden: { opacity: 0, y: 24 },
+// Where each skill was used. Matching project tags are linked automatically;
+// add a skill here when its name differs from the tag, or it was used at work.
+const otherSkillUses: Record<string, string[]> = {
+  Python: ["Cortex AI"],
+  SQL: ["TaskForge", "EventsOrg MCP", "DeskGuardian"],
+  React: ["Awaaz"],
+  "Node.js": ["Awaaz"],
+  RAG: ["Cortex AI"],
+  MCPs: ["EventsOrg MCP"],
+  Angular: ["Retailcloud"],
+  "Spring Boot": ["Retailcloud"],
+  Docker: ["Retailcloud"],
+};
+
+// How the tools relate in general, not where they were used. List each pair once.
+const relatedSkills: [string, string[]][] = [
+  [
+    "Python",
+    [
+      "FastAPI",
+      "Streamlit",
+      "Scikit-Learn",
+      "Transformers",
+      "EDA",
+      "Jupyter Notebook",
+      "Conda",
+    ],
+  ],
+  ["JavaScript", ["React", "Node.js", "Angular", "HTML", "CSS"]],
+  ["Java", ["Spring Boot"]],
+  ["Node.js", ["Express.js"]],
+  ["LangChain", ["LangGraph", "RAG"]],
+  ["Transformers", ["Fine-tuning LLMs"]],
+  ["EDA", ["Jupyter Notebook"]],
+  ["Git", ["GitHub"]],
+];
+
+const skillUses: Record<string, string[]> = Object.fromEntries(
+  skillBlocks
+    .flatMap((block) => block.items)
+    .map((skill) => [
+      skill,
+      [
+        ...projects
+          .filter((project) =>
+            project.tags.some(
+              (tag) => tag.toLowerCase() === skill.toLowerCase(),
+            ),
+          )
+          .map((project) => project.title),
+        ...(otherSkillUses[skill] ?? []),
+      ],
+    ]),
+);
+
+const contactLinks = [
+  {
+    label: "gauthampraveen76@gmail.com",
+    href: "mailto:gauthampraveen76@gmail.com",
+  },
+  { label: "+91 9400722621", href: "tel:+919400722621" },
+  {
+    label: "github.com/guth01",
+    href: "https://github.com/guth01",
+    external: true,
+  },
+  {
+    label: "LinkedIn profile",
+    href: "https://www.linkedin.com/in/gautham-praveen-63109328b/",
+    external: true,
+  },
+];
+
+// `bandEnd` is for a section that continues the colour of the one above it
+const band = "band band-divided scroll-mt-4 py-20 sm:py-28";
+const bandEnd = "band scroll-mt-24 pb-20 sm:pb-28";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+// Each entry rises into place as one unit, so "full-stack apps" never splits across lines
+const HEADLINE = [
+  "I",
+  "build",
+  "AI",
+  "agents,",
+  "computer",
+  "vision",
+  "tools",
+  "and",
+  "full-stack apps",
+];
+
+const lockOn = {
+  hidden: { opacity: 0, scale: 1.2 },
   visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
+    opacity: [0, 1, 1, 0],
+    scale: [1.2, 1, 1, 1],
+    transition: { duration: 1.8, times: [0, 0.25, 0.75, 1], ease: EASE },
   },
 };
 
-export default function Index() {
-  const [introDone, setIntroDone] = useState(false);
-  const onIntroComplete = useCallback(() => setIntroDone(true), []);
+function SectionHeading({
+  title,
+  children,
+}: {
+  title: string;
+  children?: string;
+}) {
+  return (
+    <ScrollRevealItem className="mb-8 sm:mb-10">
+      <h2 className="relative w-fit text-3xl font-bold sm:text-5xl sm:tracking-[-0.02em]">
+        {title}
+        <motion.span
+          aria-hidden
+          variants={lockOn}
+          className="frame-corners pointer-events-none absolute -inset-2"
+        />
+      </h2>
+      {children && <p className="mt-2 text-portfolio-muted">{children}</p>}
+    </ScrollRevealItem>
+  );
+}
 
+function ProjectIntro({ project }: { project: Project }) {
+  return (
+    <>
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-xl font-semibold">{project.title}</h3>
+        <p className="shrink-0 tabular-nums text-xs text-portfolio-muted">
+          {project.period}
+        </p>
+      </div>
+      <p className="mt-1 text-sm text-portfolio-accent">{project.kind}</p>
+      <p className="mt-4 leading-6">{project.summary}</p>
+    </>
+  );
+}
+
+function ProjectTags({ tags }: { tags: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 tabular-nums text-xs leading-5 text-portfolio-muted">
+      {tags.map((tag) => (
+        <li key={tag}>{tag}</li>
+      ))}
+    </ul>
+  );
+}
+
+function ProjectLinks({ project }: { project: Project }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {project.live && (
+        <a
+          href={project.live}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`View ${project.title} live`}
+          className="btn btn-secondary btn-sm"
+        >
+          <ExternalLink size={16} strokeWidth={1.5} aria-hidden />
+          View live
+        </a>
+      )}
+      <a
+        href={project.repo}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.title} repository`}
+        className="btn btn-secondary btn-sm"
+      >
+        <Github size={16} strokeWidth={1.5} aria-hidden />
+        Repository
+      </a>
+    </div>
+  );
+}
+
+function Highlights({ lines, accent }: { lines: string[]; accent?: boolean }) {
+  return (
+    <ul
+      className={`detail-list ${accent ? "marker:text-portfolio-accent" : ""}`}
+    >
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Index() {
+  const heroTextRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+
+  // Sections don't exist yet when the browser first handles the hash, so scroll once they do
   useEffect(() => {
-    if (!introDone) return;
     const id = window.location.hash.replace(/^#/, "");
     if (!id) return;
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ block: "start" });
     });
-  }, [introDone]);
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
-    <div className="noise-overlay min-h-screen bg-portfolio-bg overflow-x-hidden">
-      <IntroTransition onComplete={onIntroComplete} />
-      <Header introComplete={introDone} />
+    <div className="min-h-screen overflow-x-clip">
+      <Header />
 
-      <main className="pb-32 px-4 pt-24 sm:pt-36 sm:pl-16 lg:ml-20 lg:pl-4 lg:pr-6">
+      <main className="page-container pt-16">
         {/* ── Hero ─────────────────────────────────────────────── */}
-        <motion.section
+        <section
           id="home"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="relative mx-auto mb-16 sm:mb-24 max-w-6xl scroll-mt-28 px-2 lg:px-4"
+          className="band tone-navy grid scroll-mt-24 items-center gap-12 pb-20 pt-12 lg:min-h-[min(52rem,calc(100svh-4rem))] lg:grid-cols-2 lg:gap-16 lg:py-8"
         >
-          <div className="pointer-events-none absolute -right-20 top-0 hidden h-72 w-72 rounded-full bg-portfolio-primary/15 blur-[100px] sm:block" />
-          <div className="pointer-events-none absolute -left-32 bottom-0 hidden h-64 w-64 rounded-full bg-violet-600/10 blur-[90px] sm:block" />
+          <NeighborField
+            quietRef={heroTextRef}
+            className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2"
+          />
+          <p
+            aria-hidden
+            className="absolute bottom-12 left-0 hidden bg-portfolio-bg pr-2 tabular-nums text-xs text-portfolio-muted motion-safe:lg:block"
+          >
+            Nearest-neighbor search: your cursor is the query
+          </p>
 
-          <div className="relative grid grid-cols-1 items-center gap-8 sm:gap-14 lg:grid-cols-2 lg:gap-12">
-            <div className="order-2 space-y-6 sm:space-y-10 lg:order-1">
-              <motion.div
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: introDone ? 0 : 0.2, duration: 0.5 }}
-                className="inline-flex items-center gap-2 border border-portfolio-primary/40 bg-portfolio-primary/5 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-portfolio-primary"
+          <div ref={heroTextRef}>
+            <p className="script mb-3 text-portfolio-accent">Hi, I'm Gautham</p>
+            <h1 className="text-[1.75rem] font-bold min-[400px]:text-4xl leading-[1.08] tracking-[-0.02em] sm:text-5xl xl:text-[3.5rem] xl:leading-[1.05] xl:tracking-[-0.03em]">
+              {HEADLINE.map((words, i) => (
+                <Fragment key={words}>
+                  {i > 0 && " "}
+                  {/* The extra padding keeps letters like g from being clipped */}
+                  <span className="-mb-[0.2em] inline-block overflow-hidden whitespace-nowrap pb-[0.2em] align-bottom">
+                    <motion.span
+                      className="inline-block"
+                      initial={reduceMotion ? false : { y: "120%" }}
+                      animate={{ y: 0 }}
+                      transition={{
+                        duration: 0.6,
+                        delay: 0.1 + i * 0.06,
+                        ease: EASE,
+                      }}
+                    >
+                      {words}
+                    </motion.span>
+                  </span>
+                </Fragment>
+              ))}
+            </h1>
+            <p className="mt-6 max-w-[36rem] text-lg leading-7">
+              I'm a final-year computer science student at VIT Vellore,
+              specializing in AI and machine learning, and I'm open to
+              collaborations.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="#projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  goToSection("projects");
+                }}
+                className="btn btn-primary btn-lg"
               >
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-portfolio-primary shadow-[0_0_12px_#C778DD]" />
-                Open to collaborations
-              </motion.div>
-
-              <RotatingTypewriter />
-
-              {/* Split-word animated subtitle */}
-              <SplitText
-                text="Building smart, efficient, and scalable software. I love bridging the gap between complex algorithms and elegant, real-world solutions, driven by a constant curiosity to learn, adapt, and build."
-                className="max-w-2xl text-base leading-relaxed text-portfolio-gray sm:text-lg md:text-xl"
-                stagger={0.03}
-                delay={0.15}
-                trigger="mount"
-              />
-
-              <div className="flex flex-col sm:flex-row flex-wrap gap-4">
-                {/* Magnetic: Download résumé */}
-                <MagneticButton>
-                  <a
-                    href="/Resume-Gautham.pdf"
-                    download="Gautham_Praveen_Resume.pdf"
-                    className="inline-flex items-center gap-2 border border-portfolio-gray/50 bg-[#2b3039]/50 px-5 py-3 font-mono text-sm font-medium text-white transition hover:border-portfolio-primary hover:text-portfolio-primary"
-                  >
-                    Download résumé
-                  </a>
-                </MagneticButton>
-
-                {/* Magnetic: Let's build something */}
-                <MagneticButton>
-                  <a
-                    href="#contacts"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.getElementById("contacts")?.scrollIntoView({ behavior: "smooth" });
-                      window.history.replaceState(null, "", "#contacts");
-                    }}
-                    className="group relative inline-flex items-center justify-center overflow-hidden border-2 border-portfolio-primary bg-portfolio-primary/15 px-6 py-3 font-mono text-sm font-semibold text-white shadow-[0_0_32px_rgba(199,120,221,0.2)] transition hover:bg-portfolio-primary/25"
-                  >
-                    <span className="relative z-10">Let&apos;s build something</span>
-                    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition group-hover:translate-x-full duration-700" />
-                  </a>
-                </MagneticButton>
-
-                <a
-                  href="#projects"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-                    window.history.replaceState(null, "", "#projects");
-                  }}
-                  className="inline-flex items-center border border-portfolio-gray/40 px-6 py-3 font-mono text-sm font-medium text-white transition hover:border-portfolio-primary hover:text-portfolio-primary"
-                >
-                  View selected work
-                </a>
-              </div>
+                View projects
+              </a>
+              <a
+                href="/Resume-Gautham.pdf"
+                download="Gautham_Praveen_Resume.pdf"
+                className="btn btn-secondary btn-lg"
+              >
+                Download résumé
+              </a>
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65, delay: 0.1, ease: "easeOut" }}
-              className="relative order-1 flex justify-center lg:order-2 lg:min-h-[420px]"
-            >
-              <div className="relative flex items-center justify-center lg:absolute lg:inset-0">
-                {/* Animated glow ring behind image */}
-                <motion.div
-                  className="absolute h-[105%] w-[105%] rounded-sm bg-gradient-to-br from-portfolio-primary/30 via-violet-600/20 to-fuchsia-500/30 blur-2xl"
-                  animate={{ opacity: [0.4, 0.7, 0.4], scale: [0.98, 1.02, 0.98] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                />
-
-                {/* Corner brackets container */}
-                <div className="relative w-full max-w-[240px] sm:max-w-[280px] lg:max-w-md">
-                  {/* Top-left bracket */}
-                  <span className="pointer-events-none absolute -left-3 -top-3 hidden h-6 w-6 border-l-2 border-t-2 border-portfolio-primary/50 sm:block" />
-                  {/* Top-right bracket */}
-                  <span className="pointer-events-none absolute -right-3 -top-3 hidden h-6 w-6 border-r-2 border-t-2 border-portfolio-primary/50 sm:block" />
-                  {/* Bottom-left bracket */}
-                  <span className="pointer-events-none absolute -bottom-3 -left-3 hidden h-6 w-6 border-b-2 border-l-2 border-portfolio-primary/50 sm:block" />
-                  {/* Bottom-right bracket */}
-                  <span className="pointer-events-none absolute -bottom-3 -right-3 hidden h-6 w-6 border-b-2 border-r-2 border-portfolio-primary/50 sm:block" />
-
-                  <div className="relative overflow-hidden border border-portfolio-primary/25 shadow-[0_0_60px_rgba(199,120,221,0.15)]">
-                    <motion.img
-                      src="/pic1.jpeg"
-                      alt="Gautham Praveen"
-                      className="h-full w-full object-cover"
-                      whileHover={{ scale: 1.04 }}
-                      transition={{ duration: 0.5 }}
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-portfolio-bg/80 via-transparent to-transparent" />
-                  </div>
-                </div>
-              </div>
-            </motion.div>
           </div>
-        </motion.section>
 
+          <ParticlePortrait />
+        </section>
 
         {/* ── Projects ─────────────────────────────────────────── */}
-        <section
-          id="projects"
-          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
-        >
-          <ScrollReveal stagger={0.08}>
+        <section id="projects" className={`${band} tone-charcoal`}>
+          <ScrollReveal>
+            <SectionHeading title="Projects">
+              AI agents, full-stack apps, a desktop tool and computer vision
+            </SectionHeading>
+
             <ScrollRevealItem>
-              <motion.div
-                className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-                variants={headingVariants}
-              >
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                  <span className="text-portfolio-primary">#</span>
-                  <span className="text-white">projects</span>
-                </h2>
-                <p className="max-w-md font-mono text-sm text-portfolio-gray">
-                  AI agents, full-stack apps, desktop tools, and computer vision — a sample of what I ship.
-                </p>
-              </motion.div>
+              <article className="project-card card-filled border border-portfolio-line bg-portfolio-card">
+                <RetrievalPath paused={paused} />
+                <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-2 lg:gap-12 lg:p-8">
+                  <div className="flex flex-col gap-6">
+                    <div>
+                      <ProjectIntro project={leadProject} />
+                    </div>
+                    <ProjectTags tags={leadProject.tags} />
+                    <ProjectLinks project={leadProject} />
+                  </div>
+                  <Highlights lines={leadProject.highlights} />
+                </div>
+              </article>
             </ScrollRevealItem>
 
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-              {projects.map((project) => (
+            {!reduceMotion && (
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setPaused((value) => !value)}
+                  className="flex h-10 items-center gap-2 text-sm text-portfolio-muted transition-colors duration-150 hover:text-portfolio-white"
+                >
+                  {paused ? (
+                    <Play size={16} strokeWidth={1.5} aria-hidden />
+                  ) : (
+                    <Pause size={16} strokeWidth={1.5} aria-hidden />
+                  )}
+                  {paused ? "Play animations" : "Pause animations"}
+                </button>
+              </div>
+            )}
+
+            <div className="mt-4 grid gap-6 md:grid-cols-2">
+              {otherProjects.map((project) => (
                 <ScrollRevealItem key={project.id}>
-                  <TiltCard className="group relative flex h-full flex-col overflow-hidden border border-portfolio-gray/25 bg-[#2b3039]/40 transition hover:border-portfolio-primary/60 hover:shadow-[0_12px_40px_rgba(199,120,221,0.12)]">
-                    <div className={cn("relative min-h-0 sm:min-h-[10rem] overflow-hidden p-4 sm:p-6", project.gradient)}>
-                      <p className="font-mono text-xs uppercase tracking-widest text-white/75">{project.period}</p>
-                      <h3 className="mt-2 text-lg font-bold leading-snug text-white drop-shadow-md">{project.title}</h3>
-                      <p className="mt-3 text-sm leading-relaxed text-white/85">{project.summary}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-2 border-b border-portfolio-gray/20 p-4">
-                      {project.tags.map((tag) => (
-                        <span key={tag} className="font-mono text-xs text-portfolio-gray">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
-                      <ul className="hidden list-inside list-disc space-y-2 text-sm text-portfolio-gray marker:text-portfolio-primary md:block">
-                        {project.highlights.map((line, idx) => (
-                          <li key={idx} className="pl-1">
-                            {line}
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="mt-auto flex flex-wrap gap-2">
-                        {project.live && (
-                          <a
-                            href={project.live}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex w-fit items-center gap-2 border border-portfolio-primary bg-portfolio-primary/20 px-4 py-2 font-mono text-xs font-semibold text-white transition hover:bg-portfolio-primary/30"
-                          >
-                            <Globe className="h-3.5 w-3.5" />
-                            View Live
-                          </a>
-                        )}
-                        <a
-                          href={project.repo}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex w-fit items-center gap-2 border border-portfolio-gray/40 px-4 py-2 font-mono text-xs font-semibold text-white transition hover:border-portfolio-primary hover:bg-portfolio-primary/10"
-                        >
-                          <Github className="h-3.5 w-3.5" />
-                          Repository
-                        </a>
+                  <article className="project-card card-filled flex h-full flex-col border border-portfolio-line bg-portfolio-card">
+                    <ProjectScene id={project.id} paused={paused} />
+                    <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6">
+                      <div>
+                        <ProjectIntro project={project} />
+                      </div>
+                      <Highlights lines={project.highlights} />
+                      <div className="mt-auto space-y-6">
+                        <ProjectTags tags={project.tags} />
+                        <ProjectLinks project={project} />
                       </div>
                     </div>
-                  </TiltCard>
-                </ScrollRevealItem>
-              ))}
-            </div>
-          </ScrollReveal>
-        </section>
-
-        {/* ── About ────────────────────────────────────────────── */}
-        <section
-          id="about-me"
-          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
-        >
-          <ScrollReveal stagger={0.1}>
-            <ScrollRevealItem>
-              <div className="mb-12">
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                  <span className="text-portfolio-primary">#</span>
-                  <span className="text-white">about-me</span>
-                </h2>
-                <p className="mt-2 font-mono text-sm text-portfolio-gray">Background, mindset, and what I build for.</p>
-              </div>
-            </ScrollRevealItem>
-
-            <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-2">
-              <ScrollRevealItem>
-                <div className="space-y-6">
-                  <p className="text-xl font-semibold text-white sm:text-2xl">Hello, I&apos;m Gautham.</p>
-                  <p className="text-base leading-relaxed text-portfolio-gray sm:text-lg">
-                    Originally from <span className="text-white">Calicut, Kerala</span>, I am a 3rd-year Computer Science
-                    student at <span className="text-white">VIT Vellore</span> specializing in AI and Machine Learning.
-                    While I pride myself on remaining consistent academically, my true focus is turning theoretical
-                    concepts into robust, high-performance applications.
-                  </p>
-                  <p className="leading-relaxed text-portfolio-gray">
-                    I thrive at the intersection of different technical fields, developing everything from real-time
-                    computer vision pipelines and LLM-driven tools to the seamless full-stack web environments that support
-                    them.
-                  </p>
-                  <p className="leading-relaxed text-portfolio-gray">
-                    For me, it isn&apos;t just about writing code that functions—it is about engineering it beautifully.
-                    By prioritizing streamlined data processing and clean architecture, my ultimate objective is to deliver
-                    platforms that are highly optimized and future-proof.
-                  </p>
-                </div>
-              </ScrollRevealItem>
-
-              <ScrollRevealItem>
-                <div className="relative flex justify-center lg:mt-0">
-                  {/* Offset border frame behind image — hidden on mobile */}
-                  <div className="absolute left-1/2 top-1/2 hidden w-[82%] max-w-[26rem] -translate-x-[47%] -translate-y-[47%] border-2 border-portfolio-primary/20 aspect-[3/4] lg:block" />
-
-                  <motion.img
-                    src="/pic-2.jpeg"
-                    alt="Gautham Praveen"
-                    className="relative z-10 w-[60%] max-w-[240px] border-b-2 border-portfolio-primary shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:w-[70%] sm:max-w-[280px] lg:w-[85%] lg:max-w-md"
-                    whileHover={{ y: -6 }}
-                    transition={{ type: "spring", stiffness: 260, damping: 22 }}
-                  />
-                </div>
-              </ScrollRevealItem>
-            </div>
-          </ScrollReveal>
-        </section>
-
-        {/* ── Experience ───────────────────────────────────────── */}
-        <section
-          id="experience"
-          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
-        >
-          <ScrollReveal stagger={0.1}>
-            <ScrollRevealItem>
-              <div className="mb-12">
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                  <span className="text-portfolio-primary">#</span>
-                  <span className="text-white">experience</span>
-                </h2>
-                <p className="mt-2 font-mono text-sm text-portfolio-gray">
-                  Industry internships and hands-on engineering across the stack.
-                </p>
-              </div>
-            </ScrollRevealItem>
-
-            <div className="space-y-6">
-              {experience.map((item) => (
-                <ScrollRevealItem key={item.company}>
-                  <article className="border border-portfolio-gray/25 bg-[#2b3039]/30 p-6 transition hover:border-portfolio-primary/50 hover:bg-[#2b3039]/50">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="flex gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-portfolio-primary/40 bg-portfolio-primary/10 text-portfolio-primary">
-                          <Briefcase className="h-6 w-6" strokeWidth={1.75} />
-                        </div>
-                        <div>
-                          <h3 className="text-lg font-semibold text-white">{item.company}</h3>
-                          <p className="mt-1 text-sm text-portfolio-primary">{item.role}</p>
-                        </div>
-                      </div>
-                      <p className="font-mono text-xs uppercase tracking-widest text-portfolio-gray sm:pt-1">{item.period}</p>
-                    </div>
-                    <ul className="mt-5 list-inside list-disc space-y-2 pl-4 sm:pl-16 text-sm leading-relaxed text-portfolio-gray marker:text-portfolio-primary">
-                      {item.highlights.map((line, idx) => (
-                        <li key={idx} className="pl-1">
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
                   </article>
                 </ScrollRevealItem>
               ))}
@@ -547,40 +598,90 @@ export default function Index() {
           </ScrollReveal>
         </section>
 
-        {/* ── Extracurriculars ─────────────────────────────────── */}
-        <section
-          id="extracurriculars"
-          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
-        >
-          <ScrollReveal stagger={0.08}>
-            <ScrollRevealItem>
-              <div className="mb-12">
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                  <span className="text-portfolio-primary">#</span>
-                  <span className="text-white">extracurriculars</span>
-                </h2>
-                <p className="mt-2 font-mono text-sm text-portfolio-gray">
-                  LeetCode, chapter leadership, academics, hackathons, and community work.
+        {/* ── About ────────────────────────────────────────────── */}
+        <section id="about-me" className={`${band} tone-navy`}>
+          <ScrollReveal className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            <div>
+              <SectionHeading title="About" />
+              <ScrollRevealItem className="max-w-[36rem] space-y-6 leading-7">
+                <p className="text-lg">
+                  I'm from Calicut, Kerala, and I'm a final-year computer
+                  science student at VIT Vellore specializing in AI and machine
+                  learning. I stay consistent academically, but my main focus is
+                  turning theory into working applications.
                 </p>
-              </div>
-            </ScrollRevealItem>
+                <p>
+                  I work across several fields, from real-time computer vision
+                  pipelines and LLM-driven tools to the full-stack web apps that
+                  support them.
+                </p>
+                <p>
+                  I care about how software is built as much as what it does.
+                  That means efficient data processing and clean architecture.
+                </p>
+                <p className="script text-portfolio-accent">Gautham Praveen</p>
+              </ScrollRevealItem>
+            </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {extracurriculars.map((item) => (
+            <PortraitDetector />
+          </ScrollReveal>
+        </section>
+
+        {/* ── Experience ───────────────────────────────────────── */}
+        <section id="experience" className={`${band} tone-charcoal`}>
+          <ScrollReveal>
+            <SectionHeading title="Experience" />
+
+            {experience.map((item) => (
+              <ScrollRevealItem key={item.company}>
+                <article className="accent-rule grid gap-6 border-t border-portfolio-line pt-6 lg:grid-cols-3 lg:gap-12">
+                  <div>
+                    <h3 className="text-xl font-semibold">{item.company}</h3>
+                    <p className="mt-1 text-portfolio-accent">{item.role}</p>
+                    <p className="mt-2 tabular-nums text-xs text-portfolio-muted">
+                      {item.period}
+                    </p>
+                  </div>
+                  <div className="lg:col-span-2">
+                    <Highlights lines={item.highlights} accent />
+                  </div>
+                </article>
+              </ScrollRevealItem>
+            ))}
+          </ScrollReveal>
+        </section>
+
+        {/* ── Achievements ─────────────────────────────────────── */}
+        <section id="achievements" className={`${bandEnd} tone-charcoal`}>
+          <ScrollReveal>
+            <SectionHeading title="Achievements">
+              Competitive programming, hackathons, robotics and campus work
+            </SectionHeading>
+
+            <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
+              {achievements.map((item) => (
                 <ScrollRevealItem key={item.title}>
-                  <div
-                    className={cn(
-                      "flex gap-4 border p-4 sm:gap-5 sm:p-6 transition",
-                      "border-portfolio-gray/25 bg-[#2b3039]/30 hover:border-portfolio-primary/50 hover:bg-[#2b3039]/50 hover:shadow-[0_0_24px_rgba(199,120,221,0.08)]"
+                  <div className="accent-rule h-full border-t border-portfolio-line pt-6">
+                    {/* DM Sans, because Syne's old-style numerals make "500+" look like "5oo+" */}
+                    <h3 className="font-sans font-semibold">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-6">{item.detail}</p>
+                    {item.link && (
+                      <a
+                        href={item.link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${item.link.label} on LeetCode`}
+                        className="text-link mt-2 inline-flex items-center gap-2 py-1 tabular-nums text-xs"
+                      >
+                        {item.link.label}
+                        <ExternalLink
+                          size={16}
+                          strokeWidth={1.5}
+                          className="text-portfolio-muted"
+                          aria-hidden
+                        />
+                      </a>
                     )}
-                  >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-portfolio-primary/40 bg-portfolio-primary/10 text-portfolio-primary">
-                      <item.icon className="h-6 w-6" strokeWidth={1.75} />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-white">{item.title}</h3>
-                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-portfolio-gray">{item.detail}</p>
-                    </div>
                   </div>
                 </ScrollRevealItem>
               ))}
@@ -589,47 +690,36 @@ export default function Index() {
         </section>
 
         {/* ── Certifications ───────────────────────────────────── */}
-        <section
-          id="certifications"
-          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
-        >
-          <ScrollReveal stagger={0.07}>
-            <ScrollRevealItem>
-              <div className="mb-12">
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                  <span className="text-portfolio-primary">#</span>
-                  <span className="text-white">certifications</span>
-                </h2>
-                <p className="mt-2 font-mono text-sm text-portfolio-gray">
-                  Cloud, consulting, generative AI, and machine learning credentials.
-                </p>
-              </div>
-            </ScrollRevealItem>
+        <section id="certifications" className={`${band} tone-navy`}>
+          <ScrollReveal>
+            <SectionHeading title="Certifications" />
 
-            <div className="space-y-3">
+            <div className="border-b border-portfolio-line">
               {certifications.map((cert) => (
                 <ScrollRevealItem key={cert.title}>
-                  <div className="flex flex-col gap-2 border border-portfolio-gray/25 bg-[#2b3039]/30 px-5 py-4 transition hover:border-portfolio-primary/50 hover:shadow-[0_0_20px_rgba(199,120,221,0.08)] sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-3">
-                      <Award className="mt-0.5 h-5 w-5 shrink-0 text-portfolio-primary" strokeWidth={1.75} />
-                      <div>
-                        {cert.url ? (
-                          <a
-                            href={cert.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group inline-flex items-start sm:items-center gap-1.5 font-semibold text-white transition hover:text-portfolio-primary"
-                          >
-                            <span className="flex-1 break-words">{cert.title}</span>
-                            <ExternalLink className="h-3.5 w-3.5 opacity-60 transition group-hover:opacity-100" />
-                          </a>
-                        ) : (
-                          <p className="font-semibold text-white">{cert.title}</p>
-                        )}
-                        <p className="mt-0.5 text-sm text-portfolio-gray">{cert.issuer}</p>
-                      </div>
-                    </div>
-                    <p className="pl-8 font-mono text-xs uppercase tracking-widest text-portfolio-gray sm:pl-0">
+                  <div className="accent-rule group grid gap-1 border-t border-portfolio-line py-4 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_5rem] md:items-center md:gap-6">
+                    {cert.url ? (
+                      <a
+                        href={cert.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-link inline-flex items-center gap-2 justify-self-start font-medium motion-safe:transition-[color,transform] motion-safe:group-hover:translate-x-2"
+                      >
+                        {cert.title}
+                        <ExternalLink
+                          size={16}
+                          strokeWidth={1.5}
+                          className="shrink-0 text-portfolio-accent"
+                          aria-hidden
+                        />
+                      </a>
+                    ) : (
+                      <p className="font-medium">{cert.title}</p>
+                    )}
+                    <p className="text-sm text-portfolio-muted">
+                      {cert.issuer}
+                    </p>
+                    <p className="tabular-nums text-xs text-portfolio-muted md:text-right">
                       {cert.date}
                     </p>
                   </div>
@@ -640,133 +730,65 @@ export default function Index() {
         </section>
 
         {/* ── Skills ───────────────────────────────────────────── */}
-        <section
-          id="skills"
-          className="relative mx-auto mb-16 sm:mb-28 max-w-6xl scroll-mt-28 px-2 lg:px-4"
-        >
-          <ScrollReveal stagger={0.1}>
-            <ScrollRevealItem>
-              <div className="mb-10">
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                  <span className="text-portfolio-primary">#</span>
-                  <span className="text-white">skills</span>
-                </h2>
-              </div>
-            </ScrollRevealItem>
+        <section id="skills" className={`${bandEnd} tone-navy`}>
+          <ScrollReveal>
+            <SectionHeading title="Skills">
+              What I work with, and where I've used it
+            </SectionHeading>
 
             <ScrollRevealItem>
-              <SkillTree blocks={skillBlocks} />
+              <SkillGraph
+                groups={skillBlocks}
+                uses={skillUses}
+                related={relatedSkills}
+              />
             </ScrollRevealItem>
           </ScrollReveal>
         </section>
 
         {/* ── Contacts ─────────────────────────────────────────── */}
-        <section
-          id="contacts"
-          className="relative mx-auto max-w-6xl scroll-mt-28 px-2 lg:px-4"
-        >
-          <ScrollReveal stagger={0.1}>
-            <ScrollRevealItem>
-              <div className="mb-10">
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                  <span className="text-portfolio-primary">#</span>
-                  <span className="text-white">contacts</span>
-                </h2>
-                <p className="mt-2 font-mono text-sm text-portfolio-gray">
-                  Send a message — I read everything. Or reach me directly below.
+        <section id="contacts" className={`${band} tone-charcoal`}>
+          <ScrollReveal className="grid gap-x-12 lg:grid-cols-12">
+            <div className="mb-10 lg:col-span-5 lg:mb-0">
+              <SectionHeading title="Contact">
+                Send a message or reach me directly
+              </SectionHeading>
+              <ScrollRevealItem>
+                <p className="max-w-[36rem] leading-7">
+                  I'm open to internships, collaborations and interesting
+                  problems across full-stack engineering and AI/ML.
                 </p>
-              </div>
-            </ScrollRevealItem>
-
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-              <ScrollRevealItem className="lg:col-span-5">
-                <div className="space-y-6">
-                  <p className="leading-relaxed text-portfolio-gray">
-                    Open to internships, collaborations, and interesting problems at the intersection of full-stack
-                    engineering and AI/ML.
-                  </p>
-                  <div className="space-y-3">
-                    <h3 className="font-semibold text-white">Direct</h3>
-                    <ul className="space-y-2 font-mono text-sm">
-                      <li>
-                        <a
-                          href="mailto:gauthampraveen76@gmail.com"
-                          className="text-portfolio-gray transition hover:text-portfolio-primary"
-                        >
-                          gauthampraveen76@gmail.com
-                        </a>
-                      </li>
-                      <li>
-                        <a href="tel:+919400722621" className="text-portfolio-gray transition hover:text-portfolio-primary">
-                          +91 9400722621
-                        </a>
-                      </li>
-                      <li>
-                        <a
-                          href="https://github.com/guth01"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-portfolio-gray transition hover:text-portfolio-primary"
-                        >
-                          github.com/guth01
-                        </a>
-                      </li>
-                      <li>
-                        <a
-                          href="https://www.linkedin.com/in/gautham-praveen-63109328b/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-portfolio-gray transition hover:text-portfolio-primary"
-                        >
-                          LinkedIn profile
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </ScrollRevealItem>
-
-              <ScrollRevealItem className="lg:col-span-7">
-                <div className="border border-portfolio-gray/25 bg-[#2b3039]/25 p-6">
-                  <h3 className="mb-6 font-semibold text-white">Contact form</h3>
-                  <ContactForm />
-                </div>
+                <ul className="mt-6 space-y-1">
+                  {contactLinks.map((link) => (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        {...(link.external
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
+                        className="text-link inline-block break-all py-1"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="script mt-8">I read every message</p>
               </ScrollRevealItem>
             </div>
+
+            <ScrollRevealItem className="lg:col-span-7">
+              <div className="border border-portfolio-line bg-portfolio-card p-4 sm:p-6">
+                <h3 className="mb-6 text-xl font-semibold">Send a message</h3>
+                <ContactForm />
+              </div>
+            </ScrollRevealItem>
           </ScrollReveal>
         </section>
       </main>
 
-      {/* Fixed social sidebar */}
-      <div className="fixed left-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-8 pl-2 sm:flex">
-        <div className="h-40 w-px bg-gradient-to-b from-transparent via-portfolio-primary/40 to-transparent" />
-        <div className="flex flex-col items-center gap-6">
-          <a
-            href="https://github.com/guth01"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#ABB2BF] transition hover:scale-110 hover:text-portfolio-primary"
-          >
-            <Github size={28} />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/gautham-praveen-63109328b/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#ABB2BF] transition hover:scale-110 hover:text-portfolio-primary"
-          >
-            <Linkedin size={28} />
-          </a>
-          <a
-            href="https://leetcode.com/gauth_am"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#ABB2BF] transition hover:scale-110 hover:text-portfolio-primary"
-          >
-            <Code size={28} />
-          </a>
-        </div>
-      </div>
+      {/* Only shown where the page margin is wide enough; the footer has the same links */}
+      <SocialLinks className="tone-navy fixed left-2 top-1/2 z-40 hidden -translate-y-1/2 flex-col border border-portfolio-line bg-portfolio-bg xl:flex" />
 
       <Footer />
     </div>
