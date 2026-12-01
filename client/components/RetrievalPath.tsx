@@ -10,7 +10,9 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 const ACCENT = "#ED8936";
 const ACCENT_SOFT = "rgba(237, 137, 54, 0.16)";
 const NEUTRAL = "#94A3B8";
-const FAINT = "rgba(148, 163, 184, 0.3)";
+const FAINT = "rgba(148, 163, 184, 0.35)";
+/** Matches --charcoal and --surface in global.css */
+const CHARCOAL = "#11161F";
 const SURFACE = "#1E293B";
 const TEXT = "#F8FAFC";
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -339,7 +341,9 @@ function AnimatedSegment({
       animate={{ pathLength: 1, opacity: 1 }}
       transition={{
         pathLength: transition,
-        opacity: instant ? { duration: 0 } : { delay: segment.at, duration: 0.01 },
+        opacity: instant
+          ? { duration: 0 }
+          : { delay: segment.at, duration: 0.01 },
       }}
     />
   );
@@ -444,7 +448,7 @@ export function RetrievalPath({ paused = false }: { paused?: boolean }) {
 
           {/* Start & End markers */}
           <circle cx="18" cy="114" r="4" fill={ACCENT} />
-          <circle cx="834" cy="106" r="7" stroke={FAINT} fill={SURFACE} />
+          <circle cx="834" cy="106" r="7" stroke={FAINT} fill={CHARCOAL} />
           <circle cx="834" cy="106" r="3" fill={NEUTRAL} />
 
           {/* Active route trace */}
@@ -520,7 +524,7 @@ export function RetrievalPath({ paused = false }: { paused?: boolean }) {
                     cy="106"
                     r="7"
                     stroke={ACCENT}
-                    fill={SURFACE}
+                    fill={CHARCOAL}
                   />
                   <circle cx="834" cy="106" r="3" fill={ACCENT} />
                 </motion.g>
@@ -538,6 +542,7 @@ export function RetrievalPath({ paused = false }: { paused?: boolean }) {
             <button
               key={route.id}
               type="button"
+              aria-pressed={active}
               onClick={() => selectRoute(i)}
               className={`w-full border px-3 py-2 text-left transition-colors ${
                 active
@@ -583,6 +588,7 @@ export function RetrievalPath({ paused = false }: { paused?: boolean }) {
               <button
                 key={route.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => selectRoute(i)}
                 className={`hidden border px-2.5 py-1 text-xs leading-4 transition-colors duration-150 md:inline-flex ${
                   active
